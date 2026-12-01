@@ -308,7 +308,7 @@
             
                 <span class="meta-info-item post-update-date">
                     <i class="icon fa-solid fa-file-pen"></i>&nbsp;
-                    <span class="datetime" data-updated="Thu Nov 19 2026 00:47:54 GMT+0800">2026年11月19日</span>
+                    <span class="datetime" data-updated="Tue Dec 01 2026 13:52:12 GMT+0800">2026年12月01日</span>
                 </span>
             
         
@@ -329,7 +329,7 @@
         
         
             <span class="meta-info-item post-wordcount">
-                <i class="icon fas fa-file-word"></i>&nbsp;<span>15.8k 字</span>
+                <i class="icon fas fa-file-word"></i>&nbsp;<span>16k 字</span>
             </span>
         
         
@@ -738,6 +738,18 @@ hence,h\le log_{\left \lceil \frac{m}{2} \right \rceil}(\frac{n+1}{2})+1
 <p>一个m×n组成的位示图</p>
 <p>假设找到值为“0”的二进制位揣位示图的第i行、第j列，其对应的盘块号b=n(i-1)+j</p>
 <p>回收的盘块号转换为位示图的行号和列号：i=(b-1)DIV n+1、j=(b-1)MOD n+1</p>
+<blockquote>
+<ul>
+<li>某文件含8个数据块，现只读取逻辑块号为5的数据块，逻辑块号从0开始。已知文件控制块在内存，数据块均未缓存。分别采用连续分配、块内指针的隐式链接分配、FAT已全部在内存的显式链接分配、单级索引分配（索引块未缓存）时，最少读盘次数依次为（B）</li>
+</ul>
+<p>A.1、5、1、1</p>
+<p>B.1、6、1、2</p>
+<p>C.1、6、6、2</p>
+<p>D.2、6、1、2</p>
+<ul>
+<li><strong>连续分配</strong>可由起始块号直接算出目标位置，读1次。<strong>隐式链接</strong>必须读取逻辑块0~4中的后继指针，再读取块5，共6次。<strong>FAT</strong>在内存，沿链查找不需读盘，只读目标数据块1次。<strong>单级索引</strong>需先读索引块，再读目标块，共2次</li>
+</ul>
+</blockquote>
 <h2 id="第5章-输入输出管理"><a class="markdownIt-Anchor" href="#第5章-输入输出管理"></a> 第5章、输入/输出管理</h2>
 <ul>
 <li>缓冲区<sup class="footnote-ref"><a href="#fn23" id="fnref23">[23]</a></sup></li>
