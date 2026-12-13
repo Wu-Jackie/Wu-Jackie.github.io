@@ -308,7 +308,7 @@
             
                 <span class="meta-info-item post-update-date">
                     <i class="icon fa-solid fa-file-pen"></i>&nbsp;
-                    <span class="datetime" data-updated="Tue Dec 01 2026 13:52:12 GMT+0800">2026年12月01日</span>
+                    <span class="datetime" data-updated="Sun Dec 13 2026 22:15:56 GMT+0800">2026年12月13日</span>
                 </span>
             
         
@@ -329,12 +329,12 @@
         
         
             <span class="meta-info-item post-wordcount">
-                <i class="icon fas fa-file-word"></i>&nbsp;<span>16k 字</span>
+                <i class="icon fas fa-file-word"></i>&nbsp;<span>17.4k 字</span>
             </span>
         
         
             <span class="meta-info-item post-min2read">
-                <i class="icon fas fa-clock"></i>&nbsp;<span>60 分钟</span>
+                <i class="icon fas fa-clock"></i>&nbsp;<span>65 分钟</span>
             </span>
         
         
@@ -717,23 +717,103 @@ hence,h\le log_{\left \lceil \frac{m}{2} \right \rceil}(\frac{n+1}{2})+1
 <p>前V后P</p>
 <p>实现互斥的P操作一定要在实现同步的P操作之后</p>
 <ul>
-<li>死锁<sup class="footnote-ref"><a href="#fn21" id="fnref21">[21]</a></sup></li>
+<li>
+<p>条件变量与信号量的比较</p>
+<p>相似点：wait/signal操作与P/V操作均可实现进程的阻塞与唤醒</p>
+<p>不同点：信号量具有整数值，反映可用资源数量；而条件变量不维护数值，仅用于线程排队和通知。在管程中，资源数量由共享变量（如S）显式记录，条件变量只负责同步</p>
+</li>
+<li>
+<p>死锁<sup class="footnote-ref"><a href="#fn21" id="fnref21">[21]</a></sup></p>
+</li>
 </ul>
+<blockquote>
+<ul>
+<li>死锁产生必须同时满足的必要条件：</li>
+</ul>
+<ol>
+<li>互斥条件：资源在任一时刻只能被一个进程占有</li>
+<li>不可剥夺条件：进程已获得的资源在其使用完毕前不能被强制收回，只能由其主动释放</li>
+<li>请求并保持条件：进程在占有资源的同时可申请新资源，若无法立即获得，则阻塞但不会释放已占有的资源</li>
+<li>循环等待条件：存在一个由多个进程构成的循环等待链，其中每个进程都在等待下一个进程所占有的资源</li>
+</ol>
+<ul>
+<li>区分死锁避免与死锁检测</li>
+</ul>
+<p><strong>死锁避免</strong>要求在进程运行过程中始终确保系统不会进入死锁状态，因此需要预先知道进程从开始到结束的全部资源需求</p>
+<p><strong>死锁检测</strong>则仅判断当前时刻系统是否已发生死锁，无须预知进程未来的资源请求，只需依据当前的资源分配和请求情况</p>
+</blockquote>
 <p>为避免死锁，系统至少提供的资源量满足：A≥P×(M-1)+1</p>
 <p>A：系统至少提供的资源量</p>
 <p>P：进程数量</p>
 <p>M：每个进程最大需求量</p>
 <ul>
-<li>银行家算法</li>
+<li>银行家算法（死锁避免）</li>
 </ul>
 <p>Need=Max-Allocation</p>
 <p>尝试将资源分配给P后修改下面的值：</p>
 <p>Available=Available-Request</p>
 <p>Allocation[i,j]=Allocation[i,j]+Request[i,j]</p>
 <p>Need[i,j]=Need[i,j]-Request[i,j]</p>
+<h2 id="第3章-内存管理"><a class="markdownIt-Anchor" href="#第3章-内存管理"></a> 第3章、内存管理</h2>
+<ul>
+<li>
+<p>内存映像<sup class="footnote-ref"><a href="#fn22" id="fnref22">[22]</a></sup></p>
+<p><img  
+                       lazyload
+                       alt="image"
+                       data-src="%E5%86%85%E5%AD%98%E6%98%A0%E5%83%8F.png"
+                        alt="内存映像" 
+                 ></p>
+<ul>
+<li>
+<p>代码段</p>
+<p>存放程序的机器指令，即<strong>编译后的可执行代码</strong>。该段通常是<strong>只读</strong>的，防止程序运行时意外修改指令，同时也允许多个进程共享同一份代码</p>
+<ul>
+<li>.init：包含程序启动时由系统自动调用的初始化代码</li>
+<li>.text：存放主程序的指令。如main()函数、自定义函数编译后的机器指令</li>
+<li>.rodata：存放只读数据。如字符串常量”Hello World!“</li>
+</ul>
+</li>
+<li>
+<p>数据段</p>
+<p>存放<strong>全局变量和静态变量</strong>（static变量），分为如下两部分</p>
+<ul>
+<li>.data：存放已初始化（已显式赋初值）的全局变量和静态变量，如“int x=5;”</li>
+<li>.bss：存放未初始化的全局变量和静态变量，如“int y;”</li>
+</ul>
+</li>
+<li>
+<p>进程控制块（PCB）</p>
+<p>虽然PCB是管理进程的核心数据结构，但它<strong>并不属于进程的虚拟地址空间</strong>。它由操作系统内核维护，存放在系统内核区中，对用户进程不可见</p>
+</li>
+<li>
+<p>堆</p>
+<p>程序运行时动态申请内存的区域。通过malloc()等函数从堆中申请内存，不再需要时通过free()释放。堆从低地址向高地址增长，大小不固定，适合存储生命周期不确定的数据。例如，C语言语句“int *ptr=(int*)malloc(4);”会在堆上分配4字节内存，用于存储一个整数</p>
+<blockquote>
+<p>不同线程可以共享这个进程的堆</p>
+</blockquote>
+</li>
+<li>
+<p>栈</p>
+<p>用于支持函数调用，存放<strong>局部变量、函数参数、返回地址等临时信息</strong>，由系统自动管理。遵循后进先出（LIFO）原则，<strong>栈从高地址向低地址扩展</strong>。例如，调用函数add(3,5)时，参数3、5和返回地址会被压入栈；函数执行结束后，这些数据被弹出，栈指针自动回退</p>
+<blockquote>
+<p>每个线程有自己的栈</p>
+</blockquote>
+</li>
+<li>
+<p>共享库的存储映射区</p>
+<p>共享库用于提供进程所依赖的公共函数代码（如printf()等标准库函数）。它们在运行时被动态映射到进程的地址空间，<strong>代码是只读的，且可被多个进程共享</strong>，从而节省内存资源</p>
+</li>
+</ul>
+</li>
+</ul>
+<ul>
+<li>内部碎片：作业小于分区大小，则仍需占用整个分区，造成内部未被利用的空间</li>
+<li>外部碎片：每次分配都会在原分区中留下极小的剩余块。随着时间推移，这些小块难以被利用</li>
+</ul>
 <h2 id="第4章-文件管理"><a class="markdownIt-Anchor" href="#第4章-文件管理"></a> 第4章、文件管理</h2>
 <ul>
-<li>位示图法<sup class="footnote-ref"><a href="#fn22" id="fnref22">[22]</a></sup></li>
+<li>位示图法<sup class="footnote-ref"><a href="#fn23" id="fnref23">[23]</a></sup></li>
 </ul>
 <p>一个m×n组成的位示图</p>
 <p>假设找到值为“0”的二进制位揣位示图的第i行、第j列，其对应的盘块号b=n(i-1)+j</p>
@@ -752,13 +832,38 @@ hence,h\le log_{\left \lceil \frac{m}{2} \right \rceil}(\frac{n+1}{2})+1
 </blockquote>
 <h2 id="第5章-输入输出管理"><a class="markdownIt-Anchor" href="#第5章-输入输出管理"></a> 第5章、输入/输出管理</h2>
 <ul>
-<li>缓冲区<sup class="footnote-ref"><a href="#fn23" id="fnref23">[23]</a></sup></li>
+<li>
+<p>I/O层次结构<sup class="footnote-ref"><a href="#fn24" id="fnref24">[24]</a></sup></p>
+<p>用力射中间</p>
+<p><img  
+                       lazyload
+                       alt="image"
+                       data-src="IO%E5%B1%82%E6%AC%A1%E7%BB%93%E6%9E%84.png"
+                        alt="IO层次结构" 
+                 ></p>
+</li>
+</ul>
+<ul>
+<li>
+<p>中断处理程序将字符送入<strong>内核</strong>缓冲区</p>
+</li>
+<li>
+<p>缓冲区<sup class="footnote-ref"><a href="#fn25" id="fnref25">[25]</a></sup></p>
+</li>
 </ul>
 <p>从设备将一块数据输入缓冲区的时间为T，操作系统将该缓冲区中的数据传送到工作区的时间为M，CPU对这一块数据进行处理的时间为C</p>
 <p><strong>单缓冲区</strong>中T可以和C并行，处理每块数据的平均时间为Max(C,T)+M</p>
 <p><strong>双缓冲区</strong>中C和M可以与T并行，处理每块数据的平均时间为Max(C+M,T)</p>
 <ul>
-<li>磁盘<sup class="footnote-ref"><a href="#fn24" id="fnref24">[24]</a></sup></li>
+<li>
+<p>SPOOLing技术（假脱机技术）<sup class="footnote-ref"><a href="#fn26" id="fnref26">[26]</a></sup></p>
+<p>输入井和输出井在磁盘，输入缓冲区和输出缓冲区在内存</p>
+<p>输入流向：输入设备→输入缓冲区→输入井→内存（用户进程）</p>
+<p>输出流向：用户进程（内存）→输出井→输出缓冲区→输出设备</p>
+</li>
+</ul>
+<ul>
+<li>磁盘<sup class="footnote-ref"><a href="#fn27" id="fnref27">[27]</a></sup></li>
 </ul>
 <p>磁盘存储器由磁盘控制器、磁盘驱动器和盘片组成</p>
 <p>磁盘地址用“<mark>柱面号·盘面号·扇区号</mark>”表示</p>
@@ -791,7 +896,7 @@ hence,h\le log_{\left \lceil \frac{m}{2} \right \rceil}(\frac{n+1}{2})+1
 <h2 id="第1章-计算机网络体系结构"><a class="markdownIt-Anchor" href="#第1章-计算机网络体系结构"></a> 第1章、计算机网络体系结构</h2>
 <ul>
 <li>
-<p>计算机网络性能指标<sup class="footnote-ref"><a href="#fn25" id="fnref25">[25]</a></sup></p>
+<p>计算机网络性能指标<sup class="footnote-ref"><a href="#fn28" id="fnref28">[28]</a></sup></p>
 <ul>
 <li>
 <p>速率：b/s或bps、kb/s（k=10<sup>3</sup>）、Mb/s（M=10<sup>6</sup>）、Gb/s（G=10<sup>9</sup>）</p>
@@ -838,7 +943,7 @@ hence,h\le log_{\left \lceil \frac{m}{2} \right \rceil}(\frac{n+1}{2})+1
 </li>
 </ul>
 <ul>
-<li>传输m个分组所需时间t=2r+(m-1)r、链路带宽串行相加，<mark>并行取最小</mark><sup class="footnote-ref"><a href="#fn26" id="fnref26">[26]</a></sup></li>
+<li>传输m个分组所需时间t=2r+(m-1)r、链路带宽串行相加，<mark>并行取最小</mark><sup class="footnote-ref"><a href="#fn29" id="fnref29">[29]</a></sup></li>
 </ul>
 <p>如果增加链路数量，最后所有数据传输到位的总开销就是：（分组数量+链路数量-1）×传输时延+链路数量×传播时延</p>
 <p>一条由多段链路组成的信道，其带宽（最大数据传输速率）取决于带宽最小的那段链路</p>
@@ -850,7 +955,7 @@ hence,h\le log_{\left \lceil \frac{m}{2} \right \rceil}(\frac{n+1}{2})+1
 <p>协议控制信息（PCI）</p>
 <p><mark>n-SDU+n-PCI=n-PDU=(n-1)-SDU</mark></p>
 <ul>
-<li>OSI参考模型<sup class="footnote-ref"><a href="#fn27" id="fnref27">[27]</a></sup></li>
+<li>OSI参考模型<sup class="footnote-ref"><a href="#fn30" id="fnref30">[30]</a></sup></li>
 </ul>
 <p>物理层（比特Bit）</p>
 <p>数据链路层（帧Frame）：差错控制、流量控制</p>
@@ -863,7 +968,7 @@ hence,h\le log_{\left \lceil \frac{m}{2} \right \rceil}(\frac{n+1}{2})+1
 <p>表示层：数据格式转换</p>
 <p>应用层（报文Message）</p>
 <ul>
-<li>TCP/IP模型<sup class="footnote-ref"><a href="#fn28" id="fnref28">[28]</a></sup></li>
+<li>TCP/IP模型<sup class="footnote-ref"><a href="#fn31" id="fnref31">[31]</a></sup></li>
 </ul>
 <p>网络接口层：功能类似于OSI参考模型的物理层和数据链路层</p>
 <p>网际层：路由选择、分组转发、拥塞控制、网际互联</p>
@@ -880,7 +985,7 @@ hence,h\le log_{\left \lceil \frac{m}{2} \right \rceil}(\frac{n+1}{2})+1
 <p class='katex-block'><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mn>1</mn><mtext>码元</mtext><mo>=</mo><mrow><mo fence="true">⌈</mo><mi>l</mi><mi>o</mi><msub><mi>g</mi><mn>2</mn></msub><mi>K</mi><mo fence="true">⌉</mo></mrow><mi>b</mi><mi>i</mi><mi>t</mi></mrow><annotation encoding="application/x-tex">1\text{码元}=\left \lceil log_2K \right \rceil bit
 </annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.68333em;vertical-align:0em;"></span><span class="mord">1</span><span class="mord text"><span class="mord cjk_fallback">码元</span></span><span class="mspace" style="margin-right:0.2777777777777778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2777777777777778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="minner"><span class="mopen delimcenter" style="top:0em;">⌈</span><span class="mord mathnormal" style="margin-right:0.01968em;">l</span><span class="mord mathnormal">o</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.03588em;">g</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.30110799999999993em;"><span style="top:-2.5500000000000003em;margin-left:-0.03588em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord mathnormal" style="margin-right:0.07153em;">K</span><span class="mclose delimcenter" style="top:0em;">⌉</span></span><span class="mspace" style="margin-right:0.16666666666666666em;"></span><span class="mord mathnormal">b</span><span class="mord mathnormal">i</span><span class="mord mathnormal">t</span></span></span></span></span></p>
 <ul>
-<li>码元传输速率（波特率/调制速率）：Baud波特<sup class="footnote-ref"><a href="#fn29" id="fnref29">[29]</a></sup></li>
+<li>码元传输速率（波特率/调制速率）：Baud波特<sup class="footnote-ref"><a href="#fn32" id="fnref32">[32]</a></sup></li>
 </ul>
 <p>若一个码元携带n比特的信息量，则波特率M Baud对应的比特率是Mn b/s</p>
 <ul>
@@ -903,7 +1008,7 @@ hence,h\le log_{\left \lceil \frac{m}{2} \right \rceil}(\frac{n+1}{2})+1
 <p><strong>若给出了码元与比特数之间的关系，则需受两个公式的共同限制</strong></p>
 </blockquote>
 <ul>
-<li>数字数据编码<sup class="footnote-ref"><a href="#fn30" id="fnref30">[30]</a></sup></li>
+<li>数字数据编码<sup class="footnote-ref"><a href="#fn33" id="fnref33">[33]</a></sup></li>
 </ul>
 <p>非归零编码：低0高1中不变</p>
 <p>归零编码：低0高1中归零</p>
@@ -921,12 +1026,12 @@ hence,h\le log_{\left \lceil \frac{m}{2} \right \rceil}(\frac{n+1}{2})+1
                         alt="数字数据编码" 
                  ></p>
 <ul>
-<li>正交幅度调制（QAM）<sup class="footnote-ref"><a href="#fn31" id="fnref31">[31]</a></sup></li>
+<li>正交幅度调制（QAM）<sup class="footnote-ref"><a href="#fn34" id="fnref34">[34]</a></sup></li>
 </ul>
 <p>设波特率为B，采用m个相位，每个相位有n种振幅，则QAM的数据传输速率<strong>R=Blog<sub>2</sub>(mn)</strong></p>
 <ul>
 <li>
-<p>中继器：仅支持<strong>半双工通信</strong><sup class="footnote-ref"><a href="#fn32" id="fnref32">[32]</a></sup></p>
+<p>中继器：仅支持<strong>半双工通信</strong><sup class="footnote-ref"><a href="#fn35" id="fnref35">[35]</a></sup></p>
 </li>
 <li>
 <p>集线器：物理上是星型拓扑，逻辑上是总线型拓扑</p>
@@ -939,10 +1044,10 @@ hence,h\le log_{\left \lceil \frac{m}{2} \right \rceil}(\frac{n+1}{2})+1
 </ul>
 <h2 id="第3章-数据链路层"><a class="markdownIt-Anchor" href="#第3章-数据链路层"></a> 第3章、数据链路层</h2>
 <ul>
-<li>在OSI体系结构中，数据链路层具有<strong>流量控制</strong>的功能。而在TCP/IP体系结构中，<strong>流量控制</strong>功能被转移到了传输层<sup class="footnote-ref"><a href="#fn33" id="fnref33">[33]</a></sup></li>
+<li>在OSI体系结构中，数据链路层具有<strong>流量控制</strong>的功能。而在TCP/IP体系结构中，<strong>流量控制</strong>功能被转移到了传输层<sup class="footnote-ref"><a href="#fn36" id="fnref36">[36]</a></sup></li>
 </ul>
 <ul>
-<li>海明码位数<sup class="footnote-ref"><a href="#fn34" id="fnref34">[34]</a></sup></li>
+<li>海明码位数<sup class="footnote-ref"><a href="#fn37" id="fnref37">[37]</a></sup></li>
 </ul>
 <p>n为有限信息的位数，k为检验位的位数，则信息位n和检验位k应满足<strong>n+k+1≤2<sup>k</sup></strong></p>
 <p>规定：检验位P放在海明位号为2<sup>i-1</sup>的位置上，其余各位放置信息位</p>
@@ -991,7 +1096,7 @@ hence,h\le log_{\left \lceil \frac{m}{2} \right \rceil}(\frac{n+1}{2})+1
 </ul>
 <ul>
 <li>
-<p>滑动窗口机制<sup class="footnote-ref"><a href="#fn35" id="fnref35">[35]</a></sup></p>
+<p>滑动窗口机制<sup class="footnote-ref"><a href="#fn38" id="fnref38">[38]</a></sup></p>
 <ul>
 <li>
 <p>停止-等待协议（S-W）：发送窗口W<sub>T</sub>=1，接收窗口W<sub>R</sub>=1</p>
@@ -1031,7 +1136,7 @@ hence,h\le log_{\left \lceil \frac{m}{2} \right \rceil}(\frac{n+1}{2})+1
 <p>信道平均（实际）数据传输速率=信道利用率×信道带宽（最大数据传输速率）</p>
 <p>信道平均（实际）数据传输速率=发送周期内发送的数据量/发送周期</p>
 <ul>
-<li>码分多址（CDMA）<sup class="footnote-ref"><a href="#fn36" id="fnref36">[36]</a></sup></li>
+<li>码分多址（CDMA）<sup class="footnote-ref"><a href="#fn39" id="fnref39">[39]</a></sup></li>
 </ul>
 <p>向量<strong>S</strong>表示A站的码片向量，<strong>T</strong>表示B站的码片向量</p>
 <p>不同站的码片序列<strong>相互正交</strong>，即向量S和T的<strong>规格化内积为0</strong></p>
@@ -1050,7 +1155,7 @@ hence,h\le log_{\left \lceil \frac{m}{2} \right \rceil}(\frac{n+1}{2})+1
 <p>两个向量在公共信道上叠加，实际上是线性叠加</p>
 <ul>
 <li>
-<p>ALOHA协议<sup class="footnote-ref"><a href="#fn37" id="fnref37">[37]</a></sup></p>
+<p>ALOHA协议<sup class="footnote-ref"><a href="#fn40" id="fnref40">[40]</a></sup></p>
 <ul>
 <li>
 <p>纯ALOHA协议</p>
@@ -1116,7 +1221,7 @@ hence,h\le log_{\left \lceil \frac{m}{2} \right \rceil}(\frac{n+1}{2})+1
 <p>DIFS：最长的IFS</p>
 <ul>
 <li>
-<p>信道预约<sup class="footnote-ref"><a href="#fn38" id="fnref38">[38]</a></sup></p>
+<p>信道预约<sup class="footnote-ref"><a href="#fn41" id="fnref41">[41]</a></sup></p>
 <p>802.11标准允许发送站对信道进行预约</p>
 <p><img  
                        lazyload
@@ -1136,7 +1241,7 @@ hence,h\le log_{\left \lceil \frac{m}{2} \right \rceil}(\frac{n+1}{2})+1
 </li>
 </ul>
 <ul>
-<li>局域网体系结构<sup class="footnote-ref"><a href="#fn39" id="fnref39">[39]</a></sup></li>
+<li>局域网体系结构<sup class="footnote-ref"><a href="#fn42" id="fnref42">[42]</a></sup></li>
 </ul>
 <p><img  
                        lazyload
@@ -1145,7 +1250,7 @@ hence,h\le log_{\left \lceil \frac{m}{2} \right \rceil}(\frac{n+1}{2})+1
                         alt="局域网体系结构" 
                  ></p>
 <ul>
-<li>以太网MAC帧<sup class="footnote-ref"><a href="#fn40" id="fnref40">[40]</a></sup></li>
+<li>以太网MAC帧<sup class="footnote-ref"><a href="#fn43" id="fnref43">[43]</a></sup></li>
 </ul>
 <p>首部和尾部为18B，662N4，收发协数验，N是46~1500</p>
 <p><img  
@@ -1155,7 +1260,7 @@ hence,h\le log_{\left \lceil \frac{m}{2} \right \rceil}(\frac{n+1}{2})+1
                         alt="以太网V2MAC帧" 
                  ></p>
 <ul>
-<li>802.11局域网的数据帧格式<sup class="footnote-ref"><a href="#fn41" id="fnref41">[41]</a></sup></li>
+<li>802.11局域网的数据帧格式<sup class="footnote-ref"><a href="#fn44" id="fnref44">[44]</a></sup></li>
 </ul>
 <p><img  
                        lazyload
@@ -1172,14 +1277,14 @@ hence,h\le log_{\left \lceil \frac{m}{2} \right \rceil}(\frac{n+1}{2})+1
 <p>当AP发往主机时，发送地址不是实际的源地址，因此用地址3来存放实际的源地址</p>
 </blockquote>
 <ul>
-<li>802.1Q帧<sup class="footnote-ref"><a href="#fn42" id="fnref42">[42]</a></sup></li>
+<li>802.1Q帧<sup class="footnote-ref"><a href="#fn45" id="fnref45">[45]</a></sup></li>
 </ul>
 <p>66<mark>4</mark>2N4，收发<mark>V</mark>协数验</p>
 <blockquote>
 <p>在干线链路上传送的帧是802.1Q帧</p>
 </blockquote>
 <ul>
-<li>设备隔离冲突域和广播域的总结<sup class="footnote-ref"><a href="#fn43" id="fnref43">[43]</a></sup></li>
+<li>设备隔离冲突域和广播域的总结<sup class="footnote-ref"><a href="#fn46" id="fnref46">[46]</a></sup></li>
 </ul>
 <table>
 <thead>
@@ -1222,7 +1327,7 @@ hence,h\le log_{\left \lceil \frac{m}{2} \right \rceil}(\frac{n+1}{2})+1
 </ul>
 <h2 id="第4章-网络层"><a class="markdownIt-Anchor" href="#第4章-网络层"></a> 第4章、网络层</h2>
 <ul>
-<li>IP数据报格式<sup class="footnote-ref"><a href="#fn44" id="fnref44">[44]</a></sup></li>
+<li>IP数据报格式<sup class="footnote-ref"><a href="#fn47" id="fnref47">[47]</a></sup></li>
 </ul>
 <p><img  
                        lazyload
@@ -1237,10 +1342,10 @@ hence,h\le log_{\left \lceil \frac{m}{2} \right \rceil}(\frac{n+1}{2})+1
 <p>以太网帧的最大传送单元（MTU）为1500B</p>
 <p>许多广域网的MTU不超过576B</p>
 <p>片偏移除了最后一个分片外，每个分片的长度一定是<mark>8B</mark>的整数倍（课后67题）</p>
-<p>TTL占8位，路由器<mark>先将TTL值减1</mark>再转发该数据报</p>
+<p>TTL占8位，<mark>路由器先将TTL值减1</mark>再转发该数据报</p>
 </blockquote>
 <ul>
-<li>IPv4地址<sup class="footnote-ref"><a href="#fn45" id="fnref45">[45]</a></sup></li>
+<li>IPv4地址<sup class="footnote-ref"><a href="#fn48" id="fnref48">[48]</a></sup></li>
 </ul>
 <p><img  
                        lazyload
@@ -1250,9 +1355,9 @@ hence,h\le log_{\left \lceil \frac{m}{2} \right \rceil}(\frac{n+1}{2})+1
                  ></p>
 <blockquote>
 <ul>
-<li>在A类地址中，10.0.0.0到10.255.255.255是私有地址</li>
-<li>在B类地址中，172.16.0.0到172.31.255.255是私有地址</li>
-<li>在C类地址中，192.168.0.0到192.168.255.255是私有地址</li>
+<li>在A类地址中，10.0.0.0到10.255.255.255是私有地址（/8）</li>
+<li>在B类地址中，172.16.0.0到172.31.255.255是私有地址（/12）</li>
+<li>在C类地址中，192.168.0.0到192.168.255.255是私有地址（/16）</li>
 </ul>
 </blockquote>
 <ul>
@@ -1373,10 +1478,10 @@ hence,h\le log_{\left \lceil \frac{m}{2} \right \rceil}(\frac{n+1}{2})+1
 </blockquote>
 </li>
 <li>
-<p>DHCP是<mark>应用层</mark>协议，它基于UDP；RIP是<mark>应用层</mark>协议，使用UDP传送数据；OSPF是<mark>网络层</mark>协议，直接用<strong>IP数据报</strong>传送</p>
+<p>DHCP是<mark>应用层</mark>协议，它基于UDP；RIP是<mark>应用层</mark>协议，使用UDP传送数据，服务器端口号：67、客户机端口号：68；OSPF是<mark>网络层</mark>协议，直接用<strong>IP数据报</strong>传送</p>
 </li>
 <li>
-<p>MAC地址会随着数据发往不同的网络而改变，IP地址当且仅当数据在私有网络与外部网络传递时才会改变（课后64题）<sup class="footnote-ref"><a href="#fn46" id="fnref46">[46]</a></sup></p>
+<p>MAC地址会随着数据发往不同的网络而改变，IP地址当且仅当数据在私有网络与外部网络传递时才会改变（课后64题）<sup class="footnote-ref"><a href="#fn49" id="fnref49">[49]</a></sup></p>
 </li>
 <li>
 <p>DHCP协议</p>
@@ -1398,10 +1503,10 @@ hence,h\le log_{\left \lceil \frac{m}{2} \right \rceil}(\frac{n+1}{2})+1
                         alt="DHCP服务器" 
                  ></p>
 <ul>
-<li>IPv6将地址从IPv4的32位增大到<strong>128位</strong>，只有源主机才能分片，是端到端的，<strong>不允许类似IPv4在中间路由器进行分片</strong><sup class="footnote-ref"><a href="#fn47" id="fnref47">[47]</a></sup></li>
+<li>IPv6将地址从IPv4的32位增大到<strong>128位，基本首部40B</strong>，只有源主机才能分片，是端到端的，<strong>不允许类似IPv4在中间路由器进行分片（利用隧道技术）</strong><sup class="footnote-ref"><a href="#fn50" id="fnref50">[50]</a></sup></li>
 </ul>
 <ul>
-<li>BGP-4的4种报文<sup class="footnote-ref"><a href="#fn48" id="fnref48">[48]</a></sup>
+<li>BGP-4的4种报文<sup class="footnote-ref"><a href="#fn51" id="fnref51">[51]</a></sup>
 <ul>
 <li>Open（打开）报文：用来与BGP会话的对等方建立关系，使通信初始化</li>
 <li>Update（更新）报文：用来通告某一路由的信息，以及列出要撤销的多条路由</li>
@@ -1412,7 +1517,7 @@ hence,h\le log_{\left \lceil \frac{m}{2} \right \rceil}(\frac{n+1}{2})+1
 </ul>
 <h2 id="第5章-传输层"><a class="markdownIt-Anchor" href="#第5章-传输层"></a> 第5章、传输层</h2>
 <ul>
-<li>UDP首部：8B<sup class="footnote-ref"><a href="#fn49" id="fnref49">[49]</a></sup></li>
+<li>UDP首部：8B<sup class="footnote-ref"><a href="#fn52" id="fnref52">[52]</a></sup></li>
 <li>UDP一次发送一个报文，既不合并，又不拆分</li>
 <li><img  
                        lazyload
@@ -1420,7 +1525,7 @@ hence,h\le log_{\left \lceil \frac{m}{2} \right \rceil}(\frac{n+1}{2})+1
                        data-src="UDP%E6%95%B0%E6%8D%AE%E6%8A%A5%E9%A6%96%E9%83%A8%E5%92%8C%E4%BC%AA%E9%A6%96%E9%83%A8.png"
                         alt="UDP数据报首部和伪首部" 
                  ></li>
-<li>计算检验和时，UDP数据报前添加12B的伪首部（IP数据报检验和只检验IP数据报的<mark>首部</mark>，UDP的检验和要将<mark>首部和数据部分</mark>一起检验），最高位产生了进位要<strong>回卷</strong></li>
+<li>计算检验和时，UDP数据报前添加12B的伪首部（IP数据报检验和只检验IP数据报的<mark>首部</mark>，UDP的检验和要将<mark>首部和数据部分</mark>一起检验，16位为一组），最高位产生了进位要<strong>回卷</strong></li>
 </ul>
 <ul>
 <li>
@@ -1444,7 +1549,7 @@ hence,h\le log_{\left \lceil \frac{m}{2} \right \rceil}(\frac{n+1}{2})+1
                  ></p>
 </li>
 <li>
-<p>只有握手①的ACK=0；握手①②的SYN=1，其他所有TCP的报文段都是0；挥手①③的FIN=1<sup class="footnote-ref"><a href="#fn50" id="fnref50">[50]</a></sup></p>
+<p>只有握手①的ACK=0；握手①②的SYN=1，其他所有TCP的报文段都是0；挥手①③的FIN=1<sup class="footnote-ref"><a href="#fn53" id="fnref53">[53]</a></sup></p>
 </li>
 <li>
 <p>握手①②不能携带数据；握手③如果不携带数据就不消耗序号；握手①②固定消耗一个序号</p>
@@ -1463,7 +1568,7 @@ hence,h\le log_{\left \lceil \frac{m}{2} \right \rceil}(\frac{n+1}{2})+1
 </ul>
 <ul>
 <li>
-<p>发送窗口上限值=min[rwnd,cwnd]<sup class="footnote-ref"><a href="#fn51" id="fnref51">[51]</a></sup></p>
+<p>发送窗口上限值=min[rwnd,cwnd]<sup class="footnote-ref"><a href="#fn54" id="fnref54">[54]</a></sup></p>
 </li>
 <li>
 <p>ssthresh不能小于2</p>
@@ -1503,7 +1608,7 @@ hence,h\le log_{\left \lceil \frac{m}{2} \right \rceil}(\frac{n+1}{2})+1
 <p>如果题目中出现MSS字样需考虑TCP中的拥塞控制</p>
 </li>
 <li>
-<p>HTTP三种工作方式<sup class="footnote-ref"><a href="#fn52" id="fnref52">[52]</a></sup></p>
+<p>HTTP三种工作方式<sup class="footnote-ref"><a href="#fn55" id="fnref55">[55]</a></sup></p>
 </li>
 </ul>
 <p><img  
@@ -1525,7 +1630,7 @@ hence,h\le log_{\left \lceil \frac{m}{2} \right \rceil}(\frac{n+1}{2})+1
 <h2 id="第1章-计算机系统概述"><a class="markdownIt-Anchor" href="#第1章-计算机系统概述"></a> 第1章、计算机系统概述</h2>
 <ul>
 <li>
-<p>MAR用于寻址，其位数反映最多可寻址的存储单元的个数，MAR的长度与PC的长度相等<sup class="footnote-ref"><a href="#fn53" id="fnref53">[53]</a></sup></p>
+<p>MAR用于寻址，其位数反映最多可寻址的存储单元的个数，MAR的长度与PC的长度相等<sup class="footnote-ref"><a href="#fn56" id="fnref56">[56]</a></sup></p>
 </li>
 <li>
 <p>MDR的位数通常等于存储字长，一般为字节的2次幂的整数倍</p>
@@ -1554,7 +1659,7 @@ hence,h\le log_{\left \lceil \frac{m}{2} \right \rceil}(\frac{n+1}{2})+1
 </ul>
 <ul>
 <li>
-<p>字长一般等于通用寄存器的位数或ALU的宽度<sup class="footnote-ref"><a href="#fn54" id="fnref54">[54]</a></sup></p>
+<p>字长一般等于通用寄存器的位数或ALU的宽度<sup class="footnote-ref"><a href="#fn57" id="fnref57">[57]</a></sup></p>
 </li>
 <li>
 <p><mark>MAR位数反映了存储单元的个数、MDR的位数反映了存储单元的字长</mark></p>
@@ -1581,7 +1686,7 @@ hence,h\le log_{\left \lceil \frac{m}{2} \right \rceil}(\frac{n+1}{2})+1
 </li>
 </ul>
 <ul>
-<li>在CPU中，IR、MAR和MDR对各类程序员都是透明的<sup class="footnote-ref"><a href="#fn55" id="fnref55">[55]</a></sup></li>
+<li>在CPU中，IR、MAR和MDR对各类程序员都是透明的<sup class="footnote-ref"><a href="#fn58" id="fnref58">[58]</a></sup></li>
 <li>字、字长、机器字长、指令字长、存储字长的区别和联系</li>
 </ul>
 <p>字长是指CPU内部用于整数运算的数据通路的宽度，因此字长等于CPU内部用于整数运算的运算器位数和通用寄存器宽度，它反映了计算机处理信息的能力。字和字长的概念不同。字用来表示被处理信息的单位，用来度量数据类型的宽度，如x86机器中将一个字定义为16位</p>
@@ -1592,7 +1697,7 @@ hence,h\le log_{\left \lceil \frac{m}{2} \right \rceil}(\frac{n+1}{2})+1
 <p>早期的存储字长一般与指令字长、字长相等，因此访问一次主存储器便可取出一条指令或一个数据。随着计算机的发展，指令字长、字长都可变，但必须都是字节的整数倍</p>
 <h2 id="第2章-数据的表示和运算"><a class="markdownIt-Anchor" href="#第2章-数据的表示和运算"></a> 第2章、数据的表示和运算</h2>
 <ul>
-<li>十进制转二进制<sup class="footnote-ref"><a href="#fn56" id="fnref56">[56]</a></sup>
+<li>十进制转二进制<sup class="footnote-ref"><a href="#fn59" id="fnref59">[59]</a></sup>
 <ul>
 <li>除基取余法：除基取余，先余为低，后余为高</li>
 <li>乘基取整法：乘基取整，先整为高，后整为低</li>
@@ -1656,10 +1761,10 @@ hence,h\le log_{\left \lceil \frac{m}{2} \right \rceil}(\frac{n+1}{2})+1
                  ></p>
 <ul>
 <li>若不指定signed/unsigned，默认为<strong>有符号整数</strong>，字符型（char，8位）是C语言中的一个特殊类型，默认按<strong>无符号整数</strong>解释，上述类型都是按<strong>补码</strong>形式存储的</li>
-<li>0拓展：原数字为无符号整数，拓展后的高位用0填充；符号拓展：原数字为有符号整数，拓展后的高位用原数字符号位填充<sup class="footnote-ref"><a href="#fn57" id="fnref57">[57]</a></sup></li>
+<li>0拓展：原数字为无符号整数，拓展后的高位用0填充；符号拓展：原数字为有符号整数，拓展后的高位用原数字符号位填充<sup class="footnote-ref"><a href="#fn60" id="fnref60">[60]</a></sup></li>
 </ul>
 <ul>
-<li>定点整数的不同类型转换（考虑机器数）<sup class="footnote-ref"><a href="#fn58" id="fnref58">[58]</a></sup></li>
+<li>定点整数的不同类型转换（考虑机器数）<sup class="footnote-ref"><a href="#fn61" id="fnref61">[61]</a></sup></li>
 </ul>
 <ol>
 <li>长→短：去掉高位，保留低位</li>
@@ -1680,7 +1785,7 @@ hence,h\le log_{\left \lceil \frac{m}{2} \right \rceil}(\frac{n+1}{2})+1
 </annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8833300000000001em;vertical-align:0em;"></span><span class="mord overline"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8833300000000001em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal">A</span><span class="mspace" style="margin-right:0.2222222222222222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222222222222222em;"></span><span class="mord mathnormal" style="margin-right:0.05017em;">B</span></span></span><span style="top:-3.80333em;"><span class="pstrut" style="height:3em;"></span><span class="overline-line" style="border-bottom-width:0.04em;"></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2777777777777778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2777777777777778em;"></span></span><span class="base"><span class="strut" style="height:0.9666600000000001em;vertical-align:-0.08333em;"></span><span class="mord overline"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8833300000000001em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal">A</span></span></span><span style="top:-3.80333em;"><span class="pstrut" style="height:3em;"></span><span class="overline-line" style="border-bottom-width:0.04em;"></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222222222222222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222222222222222em;"></span></span><span class="base"><span class="strut" style="height:0.8833300000000001em;vertical-align:0em;"></span><span class="mord overline"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8833300000000001em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.05017em;">B</span></span></span><span style="top:-3.80333em;"><span class="pstrut" style="height:3em;"></span><span class="overline-line" style="border-bottom-width:0.04em;"></span></span></span></span></span></span></span></span></span></span></p>
 </blockquote>
 <ul>
-<li>带标志加法器<sup class="footnote-ref"><a href="#fn59" id="fnref59">[59]</a></sup></li>
+<li>带标志加法器<sup class="footnote-ref"><a href="#fn62" id="fnref62">[62]</a></sup></li>
 </ul>
 <table>
 <thead>
@@ -1724,7 +1829,7 @@ hence,h\le log_{\left \lceil \frac{m}{2} \right \rceil}(\frac{n+1}{2})+1
 <li>算术移位：将操作数视为<strong>有符号整数</strong>，左移（左移前后符号位不同发生溢出）高位移出，低位补0；右移低位移出，高位补<strong>符号位</strong></li>
 </ul>
 <ul>
-<li>无符号整数的乘法运算原理<sup class="footnote-ref"><a href="#fn60" id="fnref60">[60]</a></sup></li>
+<li>无符号整数的乘法运算原理<sup class="footnote-ref"><a href="#fn63" id="fnref63">[63]</a></sup></li>
 </ul>
 <p><img  
                        lazyload
@@ -1764,7 +1869,7 @@ hence,h\le log_{\left \lceil \frac{m}{2} \right \rceil}(\frac{n+1}{2})+1
                         alt="带符号整数（补码）除法" 
                  ></p>
 <ul>
-<li>十六进制求补操作<sup class="footnote-ref"><a href="#fn61" id="fnref61">[61]</a></sup></li>
+<li>十六进制求补操作<sup class="footnote-ref"><a href="#fn64" id="fnref64">[64]</a></sup></li>
 </ul>
 <ol>
 <li>从十六进制数最低位向左找到第一个非0的数字</li>
@@ -1780,7 +1885,7 @@ hence,h\le log_{\left \lceil \frac{m}{2} \right \rceil}(\frac{n+1}{2})+1
 <li><mark>2<sup>15</sup>=32768、2<sup>16</sup>=65536</mark></li>
 </ul>
 <ul>
-<li>复杂小数转换二进制：乘基取整法（<strong>从高到低</strong>，仅用于处理十进制真值的小数部分）<sup class="footnote-ref"><a href="#fn62" id="fnref62">[62]</a></sup></li>
+<li>复杂小数转换二进制：乘基取整法（<strong>从高到低</strong>，仅用于处理十进制真值的小数部分）<sup class="footnote-ref"><a href="#fn65" id="fnref65">[65]</a></sup></li>
 </ul>
 <table>
 <thead>
@@ -1836,7 +1941,7 @@ hence,h\le log_{\left \lceil \frac{m}{2} \right \rceil}(\frac{n+1}{2})+1
                  ></p>
 <ul>
 <li>
-<p>浮点数的加减运算<sup class="footnote-ref"><a href="#fn63" id="fnref63">[63]</a></sup></p>
+<p>浮点数的加减运算<sup class="footnote-ref"><a href="#fn66" id="fnref66">[66]</a></sup></p>
 <ul>
 <li>对阶：小阶码向大阶码看齐（尾数右移时保留至少3位参与尾数部分的运算）</li>
 <li>舍入：如果舍弃位刚好为<strong>100</strong>
@@ -1867,10 +1972,30 @@ hence,h\le log_{\left \lceil \frac{m}{2} \right \rceil}(\frac{n+1}{2})+1
 <li>
 <p>不同类型数的混合运算时，遵循<strong>类型提升</strong>的原则</p>
 </li>
+<li>
+<p>舍入</p>
+<p>IEEE754引入三个辅助位以指导精确舍入</p>
+<blockquote>
+<ul>
+<li>左相邻可表示数=直接截断</li>
+<li>右相邻可表示数=末位+1</li>
+<li>ULP：当前精度下，两个相邻可表示数之间的间隔</li>
+</ul>
+<p>eg.ULP=1.100-1.011=0.001</p>
+</blockquote>
+<ul>
+<li>保护位G：紧邻尾数最低有效位之后的第一位，用于初步判断舍入方向</li>
+<li>舍入位R：位于保护位之后，与保护位和粘滞位共同构成完整的舍入信息</li>
+<li>粘滞位S：只要舍入位之后被移出的位中存在至少一个1，粘滞位就置为1，否则为0</li>
+</ul>
+<p>G=0，说明被截断部分&lt;1/2ULP，舍入到左相邻数</p>
+<p>G=1，R=0，S=0，说明被截断部分=1/2ULP，舍入到偶数（0偶1奇）</p>
+<p>G=1且（R=1或S=1），说明被截断部分&gt;1/2ULP，舍入到右相邻数</p>
+</li>
 </ul>
 <ul>
 <li>
-<p>数据的大小端存储<sup class="footnote-ref"><a href="#fn64" id="fnref64">[64]</a></sup></p>
+<p>数据的大小端存储<sup class="footnote-ref"><a href="#fn67" id="fnref67">[67]</a></sup></p>
 <ul>
 <li>大端方式：先存储高位字节，后存储低位字节。字节中的字节顺序和原序列的相同</li>
 <li>小端方式：先存储低位字节，后存储高位字节。字节中的字节顺序和原序列的相反</li>
@@ -1887,7 +2012,7 @@ hence,h\le log_{\left \lceil \frac{m}{2} \right \rceil}(\frac{n+1}{2})+1
 <h2 id="第3章-存储系统"><a class="markdownIt-Anchor" href="#第3章-存储系统"></a> 第3章、存储系统</h2>
 <ul>
 <li>
-<p>SDRAM刷新周期<sup class="footnote-ref"><a href="#fn65" id="fnref65">[65]</a></sup></p>
+<p>SDRAM刷新周期<sup class="footnote-ref"><a href="#fn68" id="fnref68">[68]</a></sup></p>
 <p>一般取2ms，分为<strong>集中刷新</strong>（死区不能访问存储器）、<strong>分散刷新</strong>（没有死区，但加长了系统存取周期）、<strong>异步刷新</strong>（一个刷新周期内每一行仅刷新一次（刷新周期除以行数）），<mark>刷新对CPU透明</mark>，刷新时不需要选片（整个存储器中的所有芯片同时被刷新）</p>
 </li>
 <li>
@@ -1950,7 +2075,7 @@ hence,h\le log_{\left \lceil \frac{m}{2} \right \rceil}(\frac{n+1}{2})+1
 </table>
 <ul>
 <li>
-<p>多模块存储器——低位交叉编址<sup class="footnote-ref"><a href="#fn66" id="fnref66">[66]</a></sup></p>
+<p>多模块存储器——低位交叉编址<sup class="footnote-ref"><a href="#fn69" id="fnref69">[69]</a></sup></p>
 <p>低位地址为模块号，高位地址为模块内地址，模块号=单元地址%m</p>
 <blockquote>
 <p>m个模块，k个单元，模块存取周期为T，总线传输周期为r</p>
@@ -1975,19 +2100,19 @@ hence,h\le log_{\left \lceil \frac{m}{2} \right \rceil}(\frac{n+1}{2})+1
 </ul>
 <ul>
 <li>
-<p>字位同时扩展法：将进行位扩展的芯片作为一组，各组的连接方式与位扩展的相同，由系统地址线<strong>高位</strong>译码产生若干片选信号，分别接到各组芯片的片选控制线<sup class="footnote-ref"><a href="#fn67" id="fnref67">[67]</a></sup></p>
+<p>字位同时扩展法：将进行位扩展的芯片作为一组，各组的连接方式与位扩展的相同，由系统地址线<strong>高位</strong>译码产生若干片选信号，分别接到各组芯片的片选控制线<sup class="footnote-ref"><a href="#fn70" id="fnref70">[70]</a></sup></p>
 <blockquote>
 <p>线选法缺点：地址空间不连续</p>
 </blockquote>
 </li>
 </ul>
 <ul>
-<li>RAID1：镜像磁盘阵列、RAID2~5：带校验的磁盘阵列<sup class="footnote-ref"><a href="#fn68" id="fnref68">[68]</a></sup></li>
+<li>RAID1：镜像磁盘阵列、RAID2~5：带校验的磁盘阵列<sup class="footnote-ref"><a href="#fn71" id="fnref71">[71]</a></sup></li>
 <li>SSD（固态硬盘）数据是以<strong>页</strong>为单位读/写、以<strong>块</strong>为单位擦除</li>
 </ul>
 <ul>
 <li>
-<p>局部性原理<sup class="footnote-ref"><a href="#fn69" id="fnref69">[69]</a></sup></p>
+<p>局部性原理<sup class="footnote-ref"><a href="#fn72" id="fnref72">[72]</a></sup></p>
 <ul>
 <li>
 <p>时间局部性：如果某条指令或数据项当前被访问，则在不久的将来很可能再次被访问</p>
@@ -2006,7 +2131,7 @@ hence,h\le log_{\left \lceil \frac{m}{2} \right \rceil}(\frac{n+1}{2})+1
 </ul>
 <ul>
 <li>
-<p>Cache和主存的映射方式<sup class="footnote-ref"><a href="#fn70" id="fnref70">[70]</a></sup></p>
+<p>Cache和主存的映射方式<sup class="footnote-ref"><a href="#fn73" id="fnref73">[73]</a></sup></p>
 <p>为了识别每个Cache行对应哪个主存块，需要为每行设置一个<mark>标记位</mark>，<strong>记录其主存块编号</strong></p>
 <p>设置一位<mark>有效位</mark>，<strong>指示该行数据是否有效</strong></p>
 <ul>
@@ -2067,7 +2192,7 @@ hence,h\le log_{\left \lceil \frac{m}{2} \right \rceil}(\frac{n+1}{2})+1
                  ></p>
 </li>
 <li>
-<p>通常为每个Cache行都设置一个<strong>比较器</strong>，<strong>比较器的位数等于标记字段的长度</strong>，其查找过程是一种“按内容访问”的存取方式，是一种“相联存储器”<sup class="footnote-ref"><a href="#fn71" id="fnref71">[71]</a></sup></p>
+<p>通常为每个Cache行都设置一个<strong>比较器</strong>，<strong>比较器的位数等于标记字段的长度</strong>，其查找过程是一种“按内容访问”的存取方式，是一种“相联存储器”<sup class="footnote-ref"><a href="#fn74" id="fnref74">[74]</a></sup></p>
 <ul>
 <li>直接映射只需要设置1个比较器</li>
 <li>全相联映射需要设置行数个比较器</li>
@@ -2110,7 +2235,7 @@ hence,h\le log_{\left \lceil \frac{m}{2} \right \rceil}(\frac{n+1}{2})+1
 </ul>
 <blockquote>
 <ul>
-<li>【2021统考真题】若计算机主存地址为32位，按字节编址，Cache数据区大小为32KB，主存块大小为32B，采用直接映射方式和回写（Write Back）策略，则Cache行的位数至少是（）<sup class="footnote-ref"><a href="#fn72" id="fnref72">[72]</a></sup></li>
+<li>【2021统考真题】若计算机主存地址为32位，按字节编址，Cache数据区大小为32KB，主存块大小为32B，采用直接映射方式和回写（Write Back）策略，则Cache行的位数至少是（）<sup class="footnote-ref"><a href="#fn75" id="fnref75">[75]</a></sup></li>
 </ul>
 <p>分析：</p>
 <figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">┌--------┬-----------┬--------┐</span><br><span class="line">│ tag标记 | Cache行号 │ 块内地址 |</span><br><span class="line">└--------┴-----------┴--------┘</span><br><span class="line">    17        10         5</span><br><span class="line">┌-------┬-------┬-----┬-------┬-------┐</span><br><span class="line">│ 有效位 | 替换位 │ 脏位 | tag位 | 数据位 |</span><br><span class="line">└-------┴-------┴-----┴-------┴-------┘</span><br><span class="line">   1        无     1      17     256</span><br><span class="line">一个主存块大小32B，为32×8=256位（数据部分）</span><br><span class="line">主存地址一共32位，一个主存块32B，则块内地址为5位</span><br><span class="line">Cache数据区大小32KB，一个Cache行数据32B，则共有32KB/32B=2^10行，则行号为10位</span><br><span class="line">总的主存地址32位，则32-10-5=17位的tag位</span><br></pre></td></tr></table></figure>
@@ -2146,11 +2271,11 @@ hence,h\le log_{\left \lceil \frac{m}{2} \right \rceil}(\frac{n+1}{2})+1
 </ul>
 <h2 id="第4章-指令系统"><a class="markdownIt-Anchor" href="#第4章-指令系统"></a> 第4章、指令系统</h2>
 <ul>
-<li>零地址指令参与运算的两个操作数隐含地从栈顶和次栈顶弹出，送到运算器进行运算，运算结果再隐含地压入堆栈<sup class="footnote-ref"><a href="#fn73" id="fnref73">[73]</a></sup></li>
+<li>零地址指令参与运算的两个操作数隐含地从栈顶和次栈顶弹出，送到运算器进行运算，运算结果再隐含地压入堆栈<sup class="footnote-ref"><a href="#fn76" id="fnref76">[76]</a></sup></li>
 <li>一地址指令按指令地址A可读取源操作数，指令可隐含约定另一个操作数由ACC（累加器）提供，运算结果也将存放在ACC中</li>
 </ul>
 <ul>
-<li>寻址方式、有效地址及访存次数<sup class="footnote-ref"><a href="#fn74" id="fnref74">[74]</a></sup></li>
+<li>寻址方式、有效地址及访存次数<sup class="footnote-ref"><a href="#fn77" id="fnref77">[77]</a></sup></li>
 </ul>
 <table>
 <thead>
@@ -2218,7 +2343,7 @@ hence,h\le log_{\left \lceil \frac{m}{2} \right \rceil}(\frac{n+1}{2})+1
 </ul>
 </blockquote>
 <ul>
-<li>AT&amp;T格式指令和Intel格式指令对比<sup class="footnote-ref"><a href="#fn75" id="fnref75">[75]</a></sup></li>
+<li>AT&amp;T格式指令和Intel格式指令对比<sup class="footnote-ref"><a href="#fn78" id="fnref78">[78]</a></sup></li>
 </ul>
 <p><img  
                        lazyload
@@ -2264,7 +2389,7 @@ hence,h\le log_{\left \lceil \frac{m}{2} \right \rceil}(\frac{n+1}{2})+1
                  ></p>
 </li>
 <li>
-<p>栈帧结构<sup class="footnote-ref"><a href="#fn76" id="fnref76">[76]</a></sup></p>
+<p>栈帧结构<sup class="footnote-ref"><a href="#fn79" id="fnref79">[79]</a></sup></p>
 </li>
 </ul>
 <p><img  
@@ -2276,7 +2401,7 @@ hence,h\le log_{\left \lceil \frac{m}{2} \right \rceil}(\frac{n+1}{2})+1
 <h2 id="第5章-中央处理器"><a class="markdownIt-Anchor" href="#第5章-中央处理器"></a> 第5章、中央处理器</h2>
 <ul>
 <li>
-<p>运算器<sup class="footnote-ref"><a href="#fn77" id="fnref77">[77]</a></sup></p>
+<p>运算器<sup class="footnote-ref"><a href="#fn80" id="fnref80">[80]</a></sup></p>
 <p>算术逻辑单元（ALU）、暂存器、累加寄存器（ACC）、通用寄存器组（GPRs）、程序状态字（PSW）寄存器、移位寄存器、计数器（CT）等组成</p>
 </li>
 <li>
@@ -2296,7 +2421,7 @@ hence,h\le log_{\left \lceil \frac{m}{2} \right \rceil}(\frac{n+1}{2})+1
 <p>IR位数等于指令字长</p>
 <ul>
 <li>
-<p>CPU可视为由<strong>数据通路</strong>和<strong>控制部件</strong>两大部分组成，数据通路的基本构成元件可分为<strong>组合逻辑元件</strong>和<strong>时序逻辑元件</strong>两大类<sup class="footnote-ref"><a href="#fn78" id="fnref78">[78]</a></sup></p>
+<p>CPU可视为由<strong>数据通路</strong>和<strong>控制部件</strong>两大部分组成，数据通路的基本构成元件可分为<strong>组合逻辑元件</strong>和<strong>时序逻辑元件</strong>两大类<sup class="footnote-ref"><a href="#fn81" id="fnref81">[81]</a></sup></p>
 <ul>
 <li>
 <p><strong>组合逻辑元件（操作元件）</strong></p>
@@ -2313,7 +2438,7 @@ hence,h\le log_{\left \lceil \frac{m}{2} \right \rceil}(\frac{n+1}{2})+1
 </ul>
 <ul>
 <li>
-<p>微程序控制器<sup class="footnote-ref"><a href="#fn79" id="fnref79">[79]</a></sup></p>
+<p>微程序控制器<sup class="footnote-ref"><a href="#fn82" id="fnref82">[82]</a></sup></p>
 <p><img  
                        lazyload
                        alt="image"
@@ -2404,7 +2529,7 @@ hence,h\le log_{\left \lceil \frac{m}{2} \right \rceil}(\frac{n+1}{2})+1
 </tbody>
 </table>
 <ul>
-<li>中断<sup class="footnote-ref"><a href="#fn80" id="fnref80">[80]</a></sup></li>
+<li>中断<sup class="footnote-ref"><a href="#fn83" id="fnref83">[83]</a></sup></li>
 </ul>
 <p><img  
                        lazyload
@@ -2423,7 +2548,7 @@ hence,h\le log_{\left \lceil \frac{m}{2} \right \rceil}(\frac{n+1}{2})+1
                  ></p>
 <ul>
 <li>
-<p>流水线的冒险与处理<sup class="footnote-ref"><a href="#fn81" id="fnref81">[81]</a></sup></p>
+<p>流水线的冒险与处理<sup class="footnote-ref"><a href="#fn84" id="fnref84">[84]</a></sup></p>
 <blockquote>
 <p>流水线逻辑结构：取值（IF）、译码（ID）、执行（EX）、访存（MEM）、写回（WR）</p>
 </blockquote>
@@ -2516,7 +2641,7 @@ hence,h\le log_{\left \lceil \frac{m}{2} \right \rceil}(\frac{n+1}{2})+1
 </ul>
 <h2 id="第6章-总线"><a class="markdownIt-Anchor" href="#第6章-总线"></a> 第6章、总线</h2>
 <ul>
-<li>数据总线<strong>双向</strong>传输，位数反映一次能传送的数据的位数<sup class="footnote-ref"><a href="#fn82" id="fnref82">[82]</a></sup></li>
+<li>数据总线<strong>双向</strong>传输，位数反映一次能传送的数据的位数<sup class="footnote-ref"><a href="#fn85" id="fnref85">[85]</a></sup></li>
 <li>地址总线<strong>单向</strong>传输，地址信息只能由CPU发送至内存或外设，位数反映最大的寻址空间</li>
 <li>控制信息和状态信息<strong>单向</strong>传输，控制信息通过控制总线由CPU发送至内存或外设，状态信息通过状态总线由内存或外设发送至CPU</li>
 </ul>
@@ -2525,7 +2650,7 @@ hence,h\le log_{\left \lceil \frac{m}{2} \right \rceil}(\frac{n+1}{2})+1
 </ul>
 <h2 id="第7章-输入输出系统"><a class="markdownIt-Anchor" href="#第7章-输入输出系统"></a> 第7章、输入/输出系统</h2>
 <ul>
-<li>I/O接口中的<strong>数据线</strong>传送的是读/写数据、状态信息、控制信息和中断类型号；<strong>地址线</strong>传送的是要访问I/O接口中的寄存器的地址；<strong>控制线</strong>传送的是读/写控制信号<sup class="footnote-ref"><a href="#fn83" id="fnref83">[83]</a></sup></li>
+<li>I/O接口中的<strong>数据线</strong>传送的是读/写数据、状态信息、控制信息和中断类型号；<strong>地址线</strong>传送的是要访问I/O接口中的寄存器的地址；<strong>控制线</strong>传送的是读/写控制信号<sup class="footnote-ref"><a href="#fn86" id="fnref86">[86]</a></sup></li>
 </ul>
 <ul>
 <li>
@@ -2669,129 +2794,135 @@ hence,h\le log_{\left \lceil \frac{m}{2} \right \rceil}(\frac{n+1}{2})+1
 </li>
 <li id="fn21" class="footnote-item"><p>P152 <a href="#fnref21" class="footnote-backref">↩︎</a></p>
 </li>
-<li id="fn22" class="footnote-item"><p>P298 <a href="#fnref22" class="footnote-backref">↩︎</a></p>
+<li id="fn22" class="footnote-item"><p>P180 <a href="#fnref22" class="footnote-backref">↩︎</a></p>
 </li>
-<li id="fn23" class="footnote-item"><p>P320 <a href="#fnref23" class="footnote-backref">↩︎</a></p>
+<li id="fn23" class="footnote-item"><p>P298 <a href="#fnref23" class="footnote-backref">↩︎</a></p>
 </li>
-<li id="fn24" class="footnote-item"><p>P340 <a href="#fnref24" class="footnote-backref">↩︎</a></p>
+<li id="fn24" class="footnote-item"><p>P312 <a href="#fnref24" class="footnote-backref">↩︎</a></p>
 </li>
-<li id="fn25" class="footnote-item"><p>P6 <a href="#fnref25" class="footnote-backref">↩︎</a></p>
+<li id="fn25" class="footnote-item"><p>P320 <a href="#fnref25" class="footnote-backref">↩︎</a></p>
 </li>
-<li id="fn26" class="footnote-item"><p>P9 <a href="#fnref26" class="footnote-backref">↩︎</a></p>
+<li id="fn26" class="footnote-item"><p>P326 <a href="#fnref26" class="footnote-backref">↩︎</a></p>
 </li>
-<li id="fn27" class="footnote-item"><p>P16 <a href="#fnref27" class="footnote-backref">↩︎</a></p>
+<li id="fn27" class="footnote-item"><p>P340 <a href="#fnref27" class="footnote-backref">↩︎</a></p>
 </li>
-<li id="fn28" class="footnote-item"><p>P19 <a href="#fnref28" class="footnote-backref">↩︎</a></p>
+<li id="fn28" class="footnote-item"><p>P6 <a href="#fnref28" class="footnote-backref">↩︎</a></p>
 </li>
-<li id="fn29" class="footnote-item"><p>P31 <a href="#fnref29" class="footnote-backref">↩︎</a></p>
+<li id="fn29" class="footnote-item"><p>P9 <a href="#fnref29" class="footnote-backref">↩︎</a></p>
 </li>
-<li id="fn30" class="footnote-item"><p>P33 <a href="#fnref30" class="footnote-backref">↩︎</a></p>
+<li id="fn30" class="footnote-item"><p>P16 <a href="#fnref30" class="footnote-backref">↩︎</a></p>
 </li>
-<li id="fn31" class="footnote-item"><p>P35 <a href="#fnref31" class="footnote-backref">↩︎</a></p>
+<li id="fn31" class="footnote-item"><p>P19 <a href="#fnref31" class="footnote-backref">↩︎</a></p>
 </li>
-<li id="fn32" class="footnote-item"><p>P46 <a href="#fnref32" class="footnote-backref">↩︎</a></p>
+<li id="fn32" class="footnote-item"><p>P31 <a href="#fnref32" class="footnote-backref">↩︎</a></p>
 </li>
-<li id="fn33" class="footnote-item"><p>P53 <a href="#fnref33" class="footnote-backref">↩︎</a></p>
+<li id="fn33" class="footnote-item"><p>P33 <a href="#fnref33" class="footnote-backref">↩︎</a></p>
 </li>
-<li id="fn34" class="footnote-item"><p>P59 <a href="#fnref34" class="footnote-backref">↩︎</a></p>
+<li id="fn34" class="footnote-item"><p>P35 <a href="#fnref34" class="footnote-backref">↩︎</a></p>
 </li>
-<li id="fn35" class="footnote-item"><p>P63 <a href="#fnref35" class="footnote-backref">↩︎</a></p>
+<li id="fn35" class="footnote-item"><p>P46 <a href="#fnref35" class="footnote-backref">↩︎</a></p>
 </li>
-<li id="fn36" class="footnote-item"><p>P80 <a href="#fnref36" class="footnote-backref">↩︎</a></p>
+<li id="fn36" class="footnote-item"><p>P53 <a href="#fnref36" class="footnote-backref">↩︎</a></p>
 </li>
-<li id="fn37" class="footnote-item"><p>P81 <a href="#fnref37" class="footnote-backref">↩︎</a></p>
+<li id="fn37" class="footnote-item"><p>P59 <a href="#fnref37" class="footnote-backref">↩︎</a></p>
 </li>
-<li id="fn38" class="footnote-item"><p>P86 <a href="#fnref38" class="footnote-backref">↩︎</a></p>
+<li id="fn38" class="footnote-item"><p>P63 <a href="#fnref38" class="footnote-backref">↩︎</a></p>
 </li>
-<li id="fn39" class="footnote-item"><p>P99 <a href="#fnref39" class="footnote-backref">↩︎</a></p>
+<li id="fn39" class="footnote-item"><p>P80 <a href="#fnref39" class="footnote-backref">↩︎</a></p>
 </li>
-<li id="fn40" class="footnote-item"><p>P102 <a href="#fnref40" class="footnote-backref">↩︎</a></p>
+<li id="fn40" class="footnote-item"><p>P81 <a href="#fnref40" class="footnote-backref">↩︎</a></p>
 </li>
-<li id="fn41" class="footnote-item"><p>P105 <a href="#fnref41" class="footnote-backref">↩︎</a></p>
+<li id="fn41" class="footnote-item"><p>P86 <a href="#fnref41" class="footnote-backref">↩︎</a></p>
 </li>
-<li id="fn42" class="footnote-item"><p>P105 <a href="#fnref42" class="footnote-backref">↩︎</a></p>
+<li id="fn42" class="footnote-item"><p>P99 <a href="#fnref42" class="footnote-backref">↩︎</a></p>
 </li>
-<li id="fn43" class="footnote-item"><p>P125 <a href="#fnref43" class="footnote-backref">↩︎</a></p>
+<li id="fn43" class="footnote-item"><p>P102 <a href="#fnref43" class="footnote-backref">↩︎</a></p>
 </li>
-<li id="fn44" class="footnote-item"><p>P137 <a href="#fnref44" class="footnote-backref">↩︎</a></p>
+<li id="fn44" class="footnote-item"><p>P105 <a href="#fnref44" class="footnote-backref">↩︎</a></p>
 </li>
-<li id="fn45" class="footnote-item"><p>P139 <a href="#fnref45" class="footnote-backref">↩︎</a></p>
+<li id="fn45" class="footnote-item"><p>P105 <a href="#fnref45" class="footnote-backref">↩︎</a></p>
 </li>
-<li id="fn46" class="footnote-item"><p>P147-P150 <a href="#fnref46" class="footnote-backref">↩︎</a></p>
+<li id="fn46" class="footnote-item"><p>P125 <a href="#fnref46" class="footnote-backref">↩︎</a></p>
 </li>
-<li id="fn47" class="footnote-item"><p>P179 <a href="#fnref47" class="footnote-backref">↩︎</a></p>
+<li id="fn47" class="footnote-item"><p>P137 <a href="#fnref47" class="footnote-backref">↩︎</a></p>
 </li>
-<li id="fn48" class="footnote-item"><p>P192 <a href="#fnref48" class="footnote-backref">↩︎</a></p>
+<li id="fn48" class="footnote-item"><p>P139 <a href="#fnref48" class="footnote-backref">↩︎</a></p>
 </li>
-<li id="fn49" class="footnote-item"><p>P226 <a href="#fnref49" class="footnote-backref">↩︎</a></p>
+<li id="fn49" class="footnote-item"><p>P147-P150 <a href="#fnref49" class="footnote-backref">↩︎</a></p>
 </li>
-<li id="fn50" class="footnote-item"><p>P234 <a href="#fnref50" class="footnote-backref">↩︎</a></p>
+<li id="fn50" class="footnote-item"><p>P179 <a href="#fnref50" class="footnote-backref">↩︎</a></p>
 </li>
-<li id="fn51" class="footnote-item"><p>P240 <a href="#fnref51" class="footnote-backref">↩︎</a></p>
+<li id="fn51" class="footnote-item"><p>P192 <a href="#fnref51" class="footnote-backref">↩︎</a></p>
 </li>
-<li id="fn52" class="footnote-item"><p>P288 <a href="#fnref52" class="footnote-backref">↩︎</a></p>
+<li id="fn52" class="footnote-item"><p>P226 <a href="#fnref52" class="footnote-backref">↩︎</a></p>
 </li>
-<li id="fn53" class="footnote-item"><p>P4 <a href="#fnref53" class="footnote-backref">↩︎</a></p>
+<li id="fn53" class="footnote-item"><p>P234 <a href="#fnref53" class="footnote-backref">↩︎</a></p>
 </li>
-<li id="fn54" class="footnote-item"><p>P12 <a href="#fnref54" class="footnote-backref">↩︎</a></p>
+<li id="fn54" class="footnote-item"><p>P240 <a href="#fnref54" class="footnote-backref">↩︎</a></p>
 </li>
-<li id="fn55" class="footnote-item"><p>P24 <a href="#fnref55" class="footnote-backref">↩︎</a></p>
+<li id="fn55" class="footnote-item"><p>P288 <a href="#fnref55" class="footnote-backref">↩︎</a></p>
 </li>
-<li id="fn56" class="footnote-item"><p>P27 <a href="#fnref56" class="footnote-backref">↩︎</a></p>
+<li id="fn56" class="footnote-item"><p>P4 <a href="#fnref56" class="footnote-backref">↩︎</a></p>
 </li>
-<li id="fn57" class="footnote-item"><p>P32 <a href="#fnref57" class="footnote-backref">↩︎</a></p>
+<li id="fn57" class="footnote-item"><p>P12 <a href="#fnref57" class="footnote-backref">↩︎</a></p>
 </li>
-<li id="fn58" class="footnote-item"><p>P33 <a href="#fnref58" class="footnote-backref">↩︎</a></p>
+<li id="fn58" class="footnote-item"><p>P24 <a href="#fnref58" class="footnote-backref">↩︎</a></p>
 </li>
-<li id="fn59" class="footnote-item"><p>P40 <a href="#fnref59" class="footnote-backref">↩︎</a></p>
+<li id="fn59" class="footnote-item"><p>P27 <a href="#fnref59" class="footnote-backref">↩︎</a></p>
 </li>
-<li id="fn60" class="footnote-item"><p>P45 <a href="#fnref60" class="footnote-backref">↩︎</a></p>
+<li id="fn60" class="footnote-item"><p>P32 <a href="#fnref60" class="footnote-backref">↩︎</a></p>
 </li>
-<li id="fn61" class="footnote-item"><p>P47 <a href="#fnref61" class="footnote-backref">↩︎</a></p>
+<li id="fn61" class="footnote-item"><p>P33 <a href="#fnref61" class="footnote-backref">↩︎</a></p>
 </li>
-<li id="fn62" class="footnote-item"><p>P56 <a href="#fnref62" class="footnote-backref">↩︎</a></p>
+<li id="fn62" class="footnote-item"><p>P40 <a href="#fnref62" class="footnote-backref">↩︎</a></p>
 </li>
-<li id="fn63" class="footnote-item"><p>P60 <a href="#fnref63" class="footnote-backref">↩︎</a></p>
+<li id="fn63" class="footnote-item"><p>P45 <a href="#fnref63" class="footnote-backref">↩︎</a></p>
 </li>
-<li id="fn64" class="footnote-item"><p>P62 <a href="#fnref64" class="footnote-backref">↩︎</a></p>
+<li id="fn64" class="footnote-item"><p>P47 <a href="#fnref64" class="footnote-backref">↩︎</a></p>
 </li>
-<li id="fn65" class="footnote-item"><p>P86 <a href="#fnref65" class="footnote-backref">↩︎</a></p>
+<li id="fn65" class="footnote-item"><p>P56 <a href="#fnref65" class="footnote-backref">↩︎</a></p>
 </li>
-<li id="fn66" class="footnote-item"><p>P90 <a href="#fnref66" class="footnote-backref">↩︎</a></p>
+<li id="fn66" class="footnote-item"><p>P60 <a href="#fnref66" class="footnote-backref">↩︎</a></p>
 </li>
-<li id="fn67" class="footnote-item"><p>P103 <a href="#fnref67" class="footnote-backref">↩︎</a></p>
+<li id="fn67" class="footnote-item"><p>P62 <a href="#fnref67" class="footnote-backref">↩︎</a></p>
 </li>
-<li id="fn68" class="footnote-item"><p>P111 <a href="#fnref68" class="footnote-backref">↩︎</a></p>
+<li id="fn68" class="footnote-item"><p>P86 <a href="#fnref68" class="footnote-backref">↩︎</a></p>
 </li>
-<li id="fn69" class="footnote-item"><p>P115 <a href="#fnref69" class="footnote-backref">↩︎</a></p>
+<li id="fn69" class="footnote-item"><p>P90 <a href="#fnref69" class="footnote-backref">↩︎</a></p>
 </li>
-<li id="fn70" class="footnote-item"><p>P118 <a href="#fnref70" class="footnote-backref">↩︎</a></p>
+<li id="fn70" class="footnote-item"><p>P103 <a href="#fnref70" class="footnote-backref">↩︎</a></p>
 </li>
-<li id="fn71" class="footnote-item"><p>P120 <a href="#fnref71" class="footnote-backref">↩︎</a></p>
+<li id="fn71" class="footnote-item"><p>P111 <a href="#fnref71" class="footnote-backref">↩︎</a></p>
 </li>
-<li id="fn72" class="footnote-item"><p>P128 <a href="#fnref72" class="footnote-backref">↩︎</a></p>
+<li id="fn72" class="footnote-item"><p>P115 <a href="#fnref72" class="footnote-backref">↩︎</a></p>
 </li>
-<li id="fn73" class="footnote-item"><p>P157 <a href="#fnref73" class="footnote-backref">↩︎</a></p>
+<li id="fn73" class="footnote-item"><p>P118 <a href="#fnref73" class="footnote-backref">↩︎</a></p>
 </li>
-<li id="fn74" class="footnote-item"><p>P169 <a href="#fnref74" class="footnote-backref">↩︎</a></p>
+<li id="fn74" class="footnote-item"><p>P120 <a href="#fnref74" class="footnote-backref">↩︎</a></p>
 </li>
-<li id="fn75" class="footnote-item"><p>P184 <a href="#fnref75" class="footnote-backref">↩︎</a></p>
+<li id="fn75" class="footnote-item"><p>P128 <a href="#fnref75" class="footnote-backref">↩︎</a></p>
 </li>
-<li id="fn76" class="footnote-item"><p>P192 <a href="#fnref76" class="footnote-backref">↩︎</a></p>
+<li id="fn76" class="footnote-item"><p>P157 <a href="#fnref76" class="footnote-backref">↩︎</a></p>
 </li>
-<li id="fn77" class="footnote-item"><p>P207 <a href="#fnref77" class="footnote-backref">↩︎</a></p>
+<li id="fn77" class="footnote-item"><p>P169 <a href="#fnref77" class="footnote-backref">↩︎</a></p>
 </li>
-<li id="fn78" class="footnote-item"><p>P219 <a href="#fnref78" class="footnote-backref">↩︎</a></p>
+<li id="fn78" class="footnote-item"><p>P184 <a href="#fnref78" class="footnote-backref">↩︎</a></p>
 </li>
-<li id="fn79" class="footnote-item"><p>P236 <a href="#fnref79" class="footnote-backref">↩︎</a></p>
+<li id="fn79" class="footnote-item"><p>P192 <a href="#fnref79" class="footnote-backref">↩︎</a></p>
 </li>
-<li id="fn80" class="footnote-item"><p>P249 <a href="#fnref80" class="footnote-backref">↩︎</a></p>
+<li id="fn80" class="footnote-item"><p>P207 <a href="#fnref80" class="footnote-backref">↩︎</a></p>
 </li>
-<li id="fn81" class="footnote-item"><p>P256 <a href="#fnref81" class="footnote-backref">↩︎</a></p>
+<li id="fn81" class="footnote-item"><p>P219 <a href="#fnref81" class="footnote-backref">↩︎</a></p>
 </li>
-<li id="fn82" class="footnote-item"><p>P282 <a href="#fnref82" class="footnote-backref">↩︎</a></p>
+<li id="fn82" class="footnote-item"><p>P236 <a href="#fnref82" class="footnote-backref">↩︎</a></p>
 </li>
-<li id="fn83" class="footnote-item"><p>P302 <a href="#fnref83" class="footnote-backref">↩︎</a></p>
+<li id="fn83" class="footnote-item"><p>P249 <a href="#fnref83" class="footnote-backref">↩︎</a></p>
+</li>
+<li id="fn84" class="footnote-item"><p>P256 <a href="#fnref84" class="footnote-backref">↩︎</a></p>
+</li>
+<li id="fn85" class="footnote-item"><p>P282 <a href="#fnref85" class="footnote-backref">↩︎</a></p>
+</li>
+<li id="fn86" class="footnote-item"><p>P302 <a href="#fnref86" class="footnote-backref">↩︎</a></p>
 </li>
 </ol>
 </section>
@@ -2976,7 +3107,7 @@ hence,h\le log_{\left \lceil \frac{m}{2} \right \rceil}(\frac{n+1}{2})+1
             <div class="pc-post-toc right-toc">
                 <div class="post-toc-wrap border-box">
     <div class="post-toc border-box">
-        <ol class="nav"><li class="nav-item nav-level-1"><a class="nav-link" href="#408%E5%85%AC%E5%BC%8F-%E7%BB%93%E8%AE%BA-%E5%B8%B8%E9%87%8F%E6%80%BB%E7%BB%93"><span class="nav-text"> 408公式、结论、常量总结</span></a></li><li class="nav-item nav-level-1"><a class="nav-link" href="#%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84"><span class="nav-text"> 数据结构</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%AC%AC1%E7%AB%A0-%E7%BB%AA%E8%AE%BA"><span class="nav-text"> 第1章、绪论</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%AC%AC3%E7%AB%A0-%E6%A0%88-%E9%98%9F%E5%88%97%E5%92%8C%E6%95%B0%E7%BB%84"><span class="nav-text"> 第3章、栈、队列和数组</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%AC%AC5%E7%AB%A0-%E6%A0%91%E4%B8%8E%E4%BA%8C%E5%8F%89%E6%A0%91"><span class="nav-text"> 第5章、树与二叉树</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%AC%AC6%E7%AB%A0-%E5%9B%BE"><span class="nav-text"> 第6章、图</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%AC%AC7%E7%AB%A0-%E6%9F%A5%E6%89%BE"><span class="nav-text"> 第7章、查找</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%AC%AC8%E7%AB%A0-%E6%8E%92%E5%BA%8F"><span class="nav-text"> 第8章、排序</span></a></li></ol></li><li class="nav-item nav-level-1"><a class="nav-link" href="#%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F"><span class="nav-text"> 操作系统</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%AC%AC2%E7%AB%A0-%E8%BF%9B%E7%A8%8B%E4%B8%8E%E7%BA%BF%E7%A8%8B"><span class="nav-text"> 第2章、进程与线程</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%AC%AC4%E7%AB%A0-%E6%96%87%E4%BB%B6%E7%AE%A1%E7%90%86"><span class="nav-text"> 第4章、文件管理</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%AC%AC5%E7%AB%A0-%E8%BE%93%E5%85%A5%E8%BE%93%E5%87%BA%E7%AE%A1%E7%90%86"><span class="nav-text"> 第5章、输入&#x2F;输出管理</span></a></li></ol></li><li class="nav-item nav-level-1"><a class="nav-link" href="#%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C"><span class="nav-text"> 计算机网络</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%AC%AC1%E7%AB%A0-%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E4%BD%93%E7%B3%BB%E7%BB%93%E6%9E%84"><span class="nav-text"> 第1章、计算机网络体系结构</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%AC%AC2%E7%AB%A0-%E7%89%A9%E7%90%86%E5%B1%82"><span class="nav-text"> 第2章、物理层</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%AC%AC3%E7%AB%A0-%E6%95%B0%E6%8D%AE%E9%93%BE%E8%B7%AF%E5%B1%82"><span class="nav-text"> 第3章、数据链路层</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%AC%AC4%E7%AB%A0-%E7%BD%91%E7%BB%9C%E5%B1%82"><span class="nav-text"> 第4章、网络层</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%AC%AC5%E7%AB%A0-%E4%BC%A0%E8%BE%93%E5%B1%82"><span class="nav-text"> 第5章、传输层</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%AC%AC6%E7%AB%A0-%E5%BA%94%E7%94%A8%E5%B1%82"><span class="nav-text"> 第6章、应用层</span></a></li></ol></li><li class="nav-item nav-level-1"><a class="nav-link" href="#%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BB%84%E6%88%90%E5%8E%9F%E7%90%86"><span class="nav-text"> 计算机组成原理</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%AC%AC1%E7%AB%A0-%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%B3%BB%E7%BB%9F%E6%A6%82%E8%BF%B0"><span class="nav-text"> 第1章、计算机系统概述</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%AC%AC2%E7%AB%A0-%E6%95%B0%E6%8D%AE%E7%9A%84%E8%A1%A8%E7%A4%BA%E5%92%8C%E8%BF%90%E7%AE%97"><span class="nav-text"> 第2章、数据的表示和运算</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%AC%AC3%E7%AB%A0-%E5%AD%98%E5%82%A8%E7%B3%BB%E7%BB%9F"><span class="nav-text"> 第3章、存储系统</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%AC%AC4%E7%AB%A0-%E6%8C%87%E4%BB%A4%E7%B3%BB%E7%BB%9F"><span class="nav-text"> 第4章、指令系统</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%AC%AC5%E7%AB%A0-%E4%B8%AD%E5%A4%AE%E5%A4%84%E7%90%86%E5%99%A8"><span class="nav-text"> 第5章、中央处理器</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%AC%AC6%E7%AB%A0-%E6%80%BB%E7%BA%BF"><span class="nav-text"> 第6章、总线</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%AC%AC7%E7%AB%A0-%E8%BE%93%E5%85%A5%E8%BE%93%E5%87%BA%E7%B3%BB%E7%BB%9F"><span class="nav-text"> 第7章、输入&#x2F;输出系统</span></a></li></ol></li></ol>
+        <ol class="nav"><li class="nav-item nav-level-1"><a class="nav-link" href="#408%E5%85%AC%E5%BC%8F-%E7%BB%93%E8%AE%BA-%E5%B8%B8%E9%87%8F%E6%80%BB%E7%BB%93"><span class="nav-text"> 408公式、结论、常量总结</span></a></li><li class="nav-item nav-level-1"><a class="nav-link" href="#%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84"><span class="nav-text"> 数据结构</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%AC%AC1%E7%AB%A0-%E7%BB%AA%E8%AE%BA"><span class="nav-text"> 第1章、绪论</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%AC%AC3%E7%AB%A0-%E6%A0%88-%E9%98%9F%E5%88%97%E5%92%8C%E6%95%B0%E7%BB%84"><span class="nav-text"> 第3章、栈、队列和数组</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%AC%AC5%E7%AB%A0-%E6%A0%91%E4%B8%8E%E4%BA%8C%E5%8F%89%E6%A0%91"><span class="nav-text"> 第5章、树与二叉树</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%AC%AC6%E7%AB%A0-%E5%9B%BE"><span class="nav-text"> 第6章、图</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%AC%AC7%E7%AB%A0-%E6%9F%A5%E6%89%BE"><span class="nav-text"> 第7章、查找</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%AC%AC8%E7%AB%A0-%E6%8E%92%E5%BA%8F"><span class="nav-text"> 第8章、排序</span></a></li></ol></li><li class="nav-item nav-level-1"><a class="nav-link" href="#%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F"><span class="nav-text"> 操作系统</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%AC%AC2%E7%AB%A0-%E8%BF%9B%E7%A8%8B%E4%B8%8E%E7%BA%BF%E7%A8%8B"><span class="nav-text"> 第2章、进程与线程</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%AC%AC3%E7%AB%A0-%E5%86%85%E5%AD%98%E7%AE%A1%E7%90%86"><span class="nav-text"> 第3章、内存管理</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%AC%AC4%E7%AB%A0-%E6%96%87%E4%BB%B6%E7%AE%A1%E7%90%86"><span class="nav-text"> 第4章、文件管理</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%AC%AC5%E7%AB%A0-%E8%BE%93%E5%85%A5%E8%BE%93%E5%87%BA%E7%AE%A1%E7%90%86"><span class="nav-text"> 第5章、输入&#x2F;输出管理</span></a></li></ol></li><li class="nav-item nav-level-1"><a class="nav-link" href="#%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C"><span class="nav-text"> 计算机网络</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%AC%AC1%E7%AB%A0-%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E4%BD%93%E7%B3%BB%E7%BB%93%E6%9E%84"><span class="nav-text"> 第1章、计算机网络体系结构</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%AC%AC2%E7%AB%A0-%E7%89%A9%E7%90%86%E5%B1%82"><span class="nav-text"> 第2章、物理层</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%AC%AC3%E7%AB%A0-%E6%95%B0%E6%8D%AE%E9%93%BE%E8%B7%AF%E5%B1%82"><span class="nav-text"> 第3章、数据链路层</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%AC%AC4%E7%AB%A0-%E7%BD%91%E7%BB%9C%E5%B1%82"><span class="nav-text"> 第4章、网络层</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%AC%AC5%E7%AB%A0-%E4%BC%A0%E8%BE%93%E5%B1%82"><span class="nav-text"> 第5章、传输层</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%AC%AC6%E7%AB%A0-%E5%BA%94%E7%94%A8%E5%B1%82"><span class="nav-text"> 第6章、应用层</span></a></li></ol></li><li class="nav-item nav-level-1"><a class="nav-link" href="#%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BB%84%E6%88%90%E5%8E%9F%E7%90%86"><span class="nav-text"> 计算机组成原理</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%AC%AC1%E7%AB%A0-%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%B3%BB%E7%BB%9F%E6%A6%82%E8%BF%B0"><span class="nav-text"> 第1章、计算机系统概述</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%AC%AC2%E7%AB%A0-%E6%95%B0%E6%8D%AE%E7%9A%84%E8%A1%A8%E7%A4%BA%E5%92%8C%E8%BF%90%E7%AE%97"><span class="nav-text"> 第2章、数据的表示和运算</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%AC%AC3%E7%AB%A0-%E5%AD%98%E5%82%A8%E7%B3%BB%E7%BB%9F"><span class="nav-text"> 第3章、存储系统</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%AC%AC4%E7%AB%A0-%E6%8C%87%E4%BB%A4%E7%B3%BB%E7%BB%9F"><span class="nav-text"> 第4章、指令系统</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%AC%AC5%E7%AB%A0-%E4%B8%AD%E5%A4%AE%E5%A4%84%E7%90%86%E5%99%A8"><span class="nav-text"> 第5章、中央处理器</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%AC%AC6%E7%AB%A0-%E6%80%BB%E7%BA%BF"><span class="nav-text"> 第6章、总线</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%AC%AC7%E7%AB%A0-%E8%BE%93%E5%85%A5%E8%BE%93%E5%87%BA%E7%B3%BB%E7%BB%9F"><span class="nav-text"> 第7章、输入&#x2F;输出系统</span></a></li></ol></li></ol>
     </div>
 </div>
 
@@ -3152,7 +3283,7 @@ hence,h\le log_{\left \lceil \frac{m}{2} \right \rceil}(\frac{n+1}{2})+1
             <div class="tablet-post-toc">
                 <div class="post-toc-wrap border-box">
     <div class="post-toc border-box">
-        <ol class="nav"><li class="nav-item nav-level-1"><a class="nav-link" href="#408%E5%85%AC%E5%BC%8F-%E7%BB%93%E8%AE%BA-%E5%B8%B8%E9%87%8F%E6%80%BB%E7%BB%93"><span class="nav-text"> 408公式、结论、常量总结</span></a></li><li class="nav-item nav-level-1"><a class="nav-link" href="#%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84"><span class="nav-text"> 数据结构</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%AC%AC1%E7%AB%A0-%E7%BB%AA%E8%AE%BA"><span class="nav-text"> 第1章、绪论</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%AC%AC3%E7%AB%A0-%E6%A0%88-%E9%98%9F%E5%88%97%E5%92%8C%E6%95%B0%E7%BB%84"><span class="nav-text"> 第3章、栈、队列和数组</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%AC%AC5%E7%AB%A0-%E6%A0%91%E4%B8%8E%E4%BA%8C%E5%8F%89%E6%A0%91"><span class="nav-text"> 第5章、树与二叉树</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%AC%AC6%E7%AB%A0-%E5%9B%BE"><span class="nav-text"> 第6章、图</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%AC%AC7%E7%AB%A0-%E6%9F%A5%E6%89%BE"><span class="nav-text"> 第7章、查找</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%AC%AC8%E7%AB%A0-%E6%8E%92%E5%BA%8F"><span class="nav-text"> 第8章、排序</span></a></li></ol></li><li class="nav-item nav-level-1"><a class="nav-link" href="#%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F"><span class="nav-text"> 操作系统</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%AC%AC2%E7%AB%A0-%E8%BF%9B%E7%A8%8B%E4%B8%8E%E7%BA%BF%E7%A8%8B"><span class="nav-text"> 第2章、进程与线程</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%AC%AC4%E7%AB%A0-%E6%96%87%E4%BB%B6%E7%AE%A1%E7%90%86"><span class="nav-text"> 第4章、文件管理</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%AC%AC5%E7%AB%A0-%E8%BE%93%E5%85%A5%E8%BE%93%E5%87%BA%E7%AE%A1%E7%90%86"><span class="nav-text"> 第5章、输入&#x2F;输出管理</span></a></li></ol></li><li class="nav-item nav-level-1"><a class="nav-link" href="#%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C"><span class="nav-text"> 计算机网络</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%AC%AC1%E7%AB%A0-%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E4%BD%93%E7%B3%BB%E7%BB%93%E6%9E%84"><span class="nav-text"> 第1章、计算机网络体系结构</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%AC%AC2%E7%AB%A0-%E7%89%A9%E7%90%86%E5%B1%82"><span class="nav-text"> 第2章、物理层</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%AC%AC3%E7%AB%A0-%E6%95%B0%E6%8D%AE%E9%93%BE%E8%B7%AF%E5%B1%82"><span class="nav-text"> 第3章、数据链路层</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%AC%AC4%E7%AB%A0-%E7%BD%91%E7%BB%9C%E5%B1%82"><span class="nav-text"> 第4章、网络层</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%AC%AC5%E7%AB%A0-%E4%BC%A0%E8%BE%93%E5%B1%82"><span class="nav-text"> 第5章、传输层</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%AC%AC6%E7%AB%A0-%E5%BA%94%E7%94%A8%E5%B1%82"><span class="nav-text"> 第6章、应用层</span></a></li></ol></li><li class="nav-item nav-level-1"><a class="nav-link" href="#%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BB%84%E6%88%90%E5%8E%9F%E7%90%86"><span class="nav-text"> 计算机组成原理</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%AC%AC1%E7%AB%A0-%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%B3%BB%E7%BB%9F%E6%A6%82%E8%BF%B0"><span class="nav-text"> 第1章、计算机系统概述</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%AC%AC2%E7%AB%A0-%E6%95%B0%E6%8D%AE%E7%9A%84%E8%A1%A8%E7%A4%BA%E5%92%8C%E8%BF%90%E7%AE%97"><span class="nav-text"> 第2章、数据的表示和运算</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%AC%AC3%E7%AB%A0-%E5%AD%98%E5%82%A8%E7%B3%BB%E7%BB%9F"><span class="nav-text"> 第3章、存储系统</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%AC%AC4%E7%AB%A0-%E6%8C%87%E4%BB%A4%E7%B3%BB%E7%BB%9F"><span class="nav-text"> 第4章、指令系统</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%AC%AC5%E7%AB%A0-%E4%B8%AD%E5%A4%AE%E5%A4%84%E7%90%86%E5%99%A8"><span class="nav-text"> 第5章、中央处理器</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%AC%AC6%E7%AB%A0-%E6%80%BB%E7%BA%BF"><span class="nav-text"> 第6章、总线</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%AC%AC7%E7%AB%A0-%E8%BE%93%E5%85%A5%E8%BE%93%E5%87%BA%E7%B3%BB%E7%BB%9F"><span class="nav-text"> 第7章、输入&#x2F;输出系统</span></a></li></ol></li></ol>
+        <ol class="nav"><li class="nav-item nav-level-1"><a class="nav-link" href="#408%E5%85%AC%E5%BC%8F-%E7%BB%93%E8%AE%BA-%E5%B8%B8%E9%87%8F%E6%80%BB%E7%BB%93"><span class="nav-text"> 408公式、结论、常量总结</span></a></li><li class="nav-item nav-level-1"><a class="nav-link" href="#%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84"><span class="nav-text"> 数据结构</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%AC%AC1%E7%AB%A0-%E7%BB%AA%E8%AE%BA"><span class="nav-text"> 第1章、绪论</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%AC%AC3%E7%AB%A0-%E6%A0%88-%E9%98%9F%E5%88%97%E5%92%8C%E6%95%B0%E7%BB%84"><span class="nav-text"> 第3章、栈、队列和数组</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%AC%AC5%E7%AB%A0-%E6%A0%91%E4%B8%8E%E4%BA%8C%E5%8F%89%E6%A0%91"><span class="nav-text"> 第5章、树与二叉树</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%AC%AC6%E7%AB%A0-%E5%9B%BE"><span class="nav-text"> 第6章、图</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%AC%AC7%E7%AB%A0-%E6%9F%A5%E6%89%BE"><span class="nav-text"> 第7章、查找</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%AC%AC8%E7%AB%A0-%E6%8E%92%E5%BA%8F"><span class="nav-text"> 第8章、排序</span></a></li></ol></li><li class="nav-item nav-level-1"><a class="nav-link" href="#%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F"><span class="nav-text"> 操作系统</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%AC%AC2%E7%AB%A0-%E8%BF%9B%E7%A8%8B%E4%B8%8E%E7%BA%BF%E7%A8%8B"><span class="nav-text"> 第2章、进程与线程</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%AC%AC3%E7%AB%A0-%E5%86%85%E5%AD%98%E7%AE%A1%E7%90%86"><span class="nav-text"> 第3章、内存管理</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%AC%AC4%E7%AB%A0-%E6%96%87%E4%BB%B6%E7%AE%A1%E7%90%86"><span class="nav-text"> 第4章、文件管理</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%AC%AC5%E7%AB%A0-%E8%BE%93%E5%85%A5%E8%BE%93%E5%87%BA%E7%AE%A1%E7%90%86"><span class="nav-text"> 第5章、输入&#x2F;输出管理</span></a></li></ol></li><li class="nav-item nav-level-1"><a class="nav-link" href="#%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C"><span class="nav-text"> 计算机网络</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%AC%AC1%E7%AB%A0-%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E4%BD%93%E7%B3%BB%E7%BB%93%E6%9E%84"><span class="nav-text"> 第1章、计算机网络体系结构</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%AC%AC2%E7%AB%A0-%E7%89%A9%E7%90%86%E5%B1%82"><span class="nav-text"> 第2章、物理层</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%AC%AC3%E7%AB%A0-%E6%95%B0%E6%8D%AE%E9%93%BE%E8%B7%AF%E5%B1%82"><span class="nav-text"> 第3章、数据链路层</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%AC%AC4%E7%AB%A0-%E7%BD%91%E7%BB%9C%E5%B1%82"><span class="nav-text"> 第4章、网络层</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%AC%AC5%E7%AB%A0-%E4%BC%A0%E8%BE%93%E5%B1%82"><span class="nav-text"> 第5章、传输层</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%AC%AC6%E7%AB%A0-%E5%BA%94%E7%94%A8%E5%B1%82"><span class="nav-text"> 第6章、应用层</span></a></li></ol></li><li class="nav-item nav-level-1"><a class="nav-link" href="#%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BB%84%E6%88%90%E5%8E%9F%E7%90%86"><span class="nav-text"> 计算机组成原理</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%AC%AC1%E7%AB%A0-%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%B3%BB%E7%BB%9F%E6%A6%82%E8%BF%B0"><span class="nav-text"> 第1章、计算机系统概述</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%AC%AC2%E7%AB%A0-%E6%95%B0%E6%8D%AE%E7%9A%84%E8%A1%A8%E7%A4%BA%E5%92%8C%E8%BF%90%E7%AE%97"><span class="nav-text"> 第2章、数据的表示和运算</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%AC%AC3%E7%AB%A0-%E5%AD%98%E5%82%A8%E7%B3%BB%E7%BB%9F"><span class="nav-text"> 第3章、存储系统</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%AC%AC4%E7%AB%A0-%E6%8C%87%E4%BB%A4%E7%B3%BB%E7%BB%9F"><span class="nav-text"> 第4章、指令系统</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%AC%AC5%E7%AB%A0-%E4%B8%AD%E5%A4%AE%E5%A4%84%E7%90%86%E5%99%A8"><span class="nav-text"> 第5章、中央处理器</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%AC%AC6%E7%AB%A0-%E6%80%BB%E7%BA%BF"><span class="nav-text"> 第6章、总线</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%AC%AC7%E7%AB%A0-%E8%BE%93%E5%85%A5%E8%BE%93%E5%87%BA%E7%B3%BB%E7%BB%9F"><span class="nav-text"> 第7章、输入&#x2F;输出系统</span></a></li></ol></li></ol>
     </div>
 </div>
 
