@@ -308,7 +308,7 @@
             
                 <span class="meta-info-item post-update-date">
                     <i class="icon fa-solid fa-file-pen"></i>&nbsp;
-                    <span class="datetime" data-updated="Sun Dec 13 2026 22:15:56 GMT+0800">2026年12月13日</span>
+                    <span class="datetime" data-updated="Mon Dec 21 2026 15:59:38 GMT+0800">2026年12月21日</span>
                 </span>
             
         
@@ -334,7 +334,7 @@
         
         
             <span class="meta-info-item post-min2read">
-                <i class="icon fas fa-clock"></i>&nbsp;<span>65 分钟</span>
+                <i class="icon fas fa-clock"></i>&nbsp;<span>66 分钟</span>
             </span>
         
         
@@ -587,6 +587,18 @@ j=k-2i+3
 <p>根结点黑高为h的红黑树内部结点数（关键字）至少（h层黑结点的满树形态）至少有2<sup>h</sup>-1个</p>
 <p>从根到叶结点的最长路径不大于最短路径的2倍</p>
 <p>有n个内部结点的红黑树高度h≤2log<sub>2</sub>(n+1)</p>
+<blockquote>
+<p>新结点是根——染为<strong>黑色</strong></p>
+<p>新结点非根——染为<span style="color: red;">红色</span></p>
+<p>插入新结点不满足定义，看<strong>叔</strong><span style="color: red;">叔</span>的<strong>脸</strong><span style="color: red;">色</span></p>
+<p><strong>黑叔</strong>：旋转+染色</p>
+<p>LL：右单旋，父换爷+染色</p>
+<p>RR：左单旋，父换爷+染色</p>
+<p>LR：左、右双旋，儿换爷+染色</p>
+<p>RL：左、右双旋，儿换爷+染色</p>
+<p><span style="color: red;">红叔</span>：染色+更新</p>
+<p>叔父爷染色，爷变为新结点</p>
+</blockquote>
 <p><img  
                        lazyload
                        alt="image"
